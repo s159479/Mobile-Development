@@ -8,14 +8,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -31,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import edu.ap.tobadtoostay.ui.customer.CustomerScreen
+import edu.ap.tobadtoostay.ui.merchant.MerchantScreen
 import edu.ap.tobadtoostay.ui.theme.ToBadTooStayTheme
 
 class MainActivity : ComponentActivity() {
@@ -97,45 +93,7 @@ fun HomeScreen(
         // Customers get their own screen with tabs (Ontdekken, Kaart, Bestellingen, Favorieten)
         HomeUiState.Customer -> CustomerScreen(onLogout = logout)
 
-        is HomeUiState.Merchant -> {
-            Column(
-                modifier = modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = stringResource(R.string.welcome),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(text = stringResource(R.string.logged_in_as, current.email))
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Button(
-                    onClick = { context.startActivity(Intent(context, MyStoreActivity::class.java)) },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.my_store))
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Button(
-                    onClick = { context.startActivity(Intent(context, NewBagActivity::class.java)) },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.bag_title_new))
-                }
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Button(
-                    onClick = logout,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(stringResource(R.string.logout))
-                }
-            }
-        }
+        // Merchants get their own screen with tabs (Mijn pakketten, Mijn winkel)
+        is HomeUiState.Merchant -> MerchantScreen(onLogout = logout)
     }
 }
