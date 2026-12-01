@@ -1,8 +1,10 @@
 package edu.ap.tobadtoostay.ui.bag
 
 import android.app.Application
+import android.graphics.Bitmap
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -10,6 +12,7 @@ import com.google.firebase.firestore.FirebaseFirestoreException
 import edu.ap.tobadtoostay.R
 import edu.ap.tobadtoostay.data.model.Bag
 import edu.ap.tobadtoostay.data.model.Store
+import edu.ap.tobadtoostay.data.photo.PhotoCodec
 import edu.ap.tobadtoostay.data.repository.BagRepository
 import edu.ap.tobadtoostay.data.repository.StoreRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.IOException
 import java.util.Calendar
 
 data class NewBagUiState(
@@ -32,6 +36,9 @@ data class NewBagUiState(
     val quantity: String = "1",
     val pickupFrom: String = "17:00",
     val pickupUntil: String = "19:00",
+    // small version of the chosen photo to show in the form, null when there is none
+    val photo: Bitmap? = null,
+    val isPhotoLoading: Boolean = false,
     @StringRes val titleError: Int? = null,
     @StringRes val priceError: Int? = null,
     @StringRes val originalValueError: Int? = null,
@@ -50,6 +57,9 @@ class NewBagViewModel(application: Application) : AndroidViewModel(application) 
     val uiState: StateFlow<NewBagUiState> = _uiState.asStateFlow()
 
     private var store: Store? = null
+
+    // the chosen photo as Base64 text, ready for Firestore; the ViewModel survives a rotation
+    private var photoBase64: String = ""
 
     init {
         loadStore()
@@ -86,11 +96,40 @@ class NewBagViewModel(application: Application) : AndroidViewModel(application) 
     fun onPickupUntilChange(value: String) =
         _uiState.update { it.copy(pickupUntil = value, pickupUntilError = null) }
 
+    /** The merchant picked a photo in the gallery: shrink, compress and encode it right away. */
+    fun onPhotoPicked(uri: Uri?) {
+        if (uri == null) return // the merchant closed the gallery without a choice
+        viewModelScope.launch {
+            _uiState.update { it.copy(isPhotoLoading = true) }
+            try {
+                val base64 = PhotoCodec.encode(getApplication<Application>().contentResolver, uri)
+                if (base64.length > PhotoCodec.MAX_BASE64_LENGTH) {
+                    _uiState.update { it.copy(message = R.string.bag_photo_too_big) }
+                } else {
+                    photoBase64 = base64
+                    _uiState.update { it.copy(photo = PhotoCodec.decode(base64)) }
+                }
+            } catch (e: IOException) {
+                _uiState.update { it.copy(message = R.string.bag_photo_error) }
+            } catch (e: IllegalArgumentException) {
+                _uiState.update { it.copy(message = R.string.bag_photo_error) }
+            } catch (e: SecurityException) {
+                _uiState.update { it.copy(message = R.string.bag_photo_error) }
+            }
+            _uiState.update { it.copy(isPhotoLoading = false) }
+        }
+    }
+
+    fun onPhotoRemove() {
+        photoBase64 = ""
+        _uiState.update { it.copy(photo = null) }
+    }
+
     fun onMessageShown() = _uiState.update { it.copy(message = null) }
 
     fun onSaveClick() {
         val store = store ?: return
-        if (_uiState.value.isSaving || !validate()) return
+        if (_uiState.value.isSaving || _uiState.value.isPhotoLoading || !validate()) return
         val state = _uiState.value
 
         if (!isOnline()) {
@@ -105,7 +144,8 @@ class NewBagViewModel(application: Application) : AndroidViewModel(application) 
             originalValue = toNumber(state.originalValue) ?: 0.0,
             quantityTotal = state.quantity.trim().toIntOrNull() ?: 0,
             pickupStart = todayAt(state.pickupFrom),
-            pickupEnd = todayAt(state.pickupUntil)
+            pickupEnd = todayAt(state.pickupUntil),
+            photoBase64 = photoBase64
         )
 
         viewModelScope.launch {

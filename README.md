@@ -232,3 +232,21 @@ Jonas Schaerlaeken
     - na uitloggen en opnieuw inloggen zie je je eigen favorieten terug, een ander account op dezelfde gsm ziet ze niet
     - verwijderen uit het tabblad toont een melding met "Ongedaan maken"
     - beperking: naam en adres worden bewaard op het moment van het hartje en niet bijgewerkt als de winkel ze later aanpast
+
+### Sprint 4
+
+#### foto toevoegen
+- afhankelijk
+    - pakket aanbieden
+    - lijstweergave voor klant
+    - detailscherm
+
+- doel
+    - handelaar kiest bij "Nieuw pakket" een foto uit de galerij (PickVisualMedia, geen extra permissie nodig)
+    - de foto is optioneel, ze kan nog vervangen of verwijderd worden voor het opslaan
+    - de foto wordt verkleind tot maximaal 800 px aan de langste zijde en als JPEG (kwaliteit 70) gecomprimeerd
+    - de bytes worden Base64-tekst (NO_WRAP) in het veld photoBase64 van bags/{bagId}
+    - te grote of kapotte foto: melding tonen
+    - verkleinen, comprimeren en decoderen gebeurt op een achtergrondthread (Dispatchers.Default)
+    - een gedecodeerde foto wordt bewaard, zodat ze niet bij elke recompositie opnieuw gedecodeerd wordt
+    - kleine foto in de lijst van de klant, grote foto op het detailscherm, een icoontje als er geen foto is

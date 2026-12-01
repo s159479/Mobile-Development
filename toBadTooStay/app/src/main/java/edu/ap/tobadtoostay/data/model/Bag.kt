@@ -4,6 +4,7 @@ package edu.ap.tobadtoostay.data.model
  * A surprise bag in Firestore: bags/{bagId}.
  * [storeId] is the uid of the merchant (= id of the store), see firestore.rules.
  * Times are epoch milliseconds (saved as Timestamp in Firestore).
+ * [photoBase64] is a small JPEG as Base64 text, empty when the bag has no photo (H4).
  */
 data class Bag(
     val id: String = "",
@@ -15,7 +16,8 @@ data class Bag(
     val quantityTotal: Int = 0,
     val quantityLeft: Int = 0,
     val pickupStart: Long? = null,
-    val pickupEnd: Long? = null
+    val pickupEnd: Long? = null,
+    val photoBase64: String = ""
 ) {
     /** Can still be reserved: something left and the pickup time is not over yet. */
     fun isAvailable(now: Long): Boolean =

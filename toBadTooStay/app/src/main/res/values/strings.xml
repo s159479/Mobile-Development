@@ -136,6 +136,13 @@
     <string name="bag_error_until_past">Het einduur is al voorbij</string>
     <string name="bag_error_failed">Pakket opslaan mislukt, probeer opnieuw</string>
     <string name="bag_original_value">€ %1$.2f</string>
+    <string name="bag_photo">Foto (optioneel)</string>
+    <string name="bag_photo_pick">Foto kiezen uit galerij</string>
+    <string name="bag_photo_change">Andere foto</string>
+    <string name="bag_photo_remove">Verwijderen</string>
+    <string name="bag_photo_description">Foto van het pakket</string>
+    <string name="bag_photo_error">Deze foto kan niet geladen worden, kies een andere</string>
+    <string name="bag_photo_too_big">Deze foto is te groot, kies een andere</string>
 
     <!-- My store (H1, H2) -->
     <string name="my_store">Mijn winkel</string>

@@ -71,7 +71,8 @@ class BagRepository(
             "pickupStart" to Timestamp(Date(bag.pickupStart ?: 0L)),
             "pickupEnd" to Timestamp(Date(bag.pickupEnd ?: 0L)),
             "location" to GeoPoint(store.latitude, store.longitude),
-            "active" to true
+            "active" to true,
+            "photoBase64" to bag.photoBase64
         )
         bags.add(data).await()
     }
@@ -86,7 +87,8 @@ class BagRepository(
         quantityTotal = getLong("quantityTotal")?.toInt() ?: 0,
         quantityLeft = getLong("quantityLeft")?.toInt() ?: 0,
         pickupStart = getTimestamp("pickupStart")?.toDate()?.time,
-        pickupEnd = getTimestamp("pickupEnd")?.toDate()?.time
+        pickupEnd = getTimestamp("pickupEnd")?.toDate()?.time,
+        photoBase64 = getString("photoBase64").orEmpty()
     )
 
     private companion object {
