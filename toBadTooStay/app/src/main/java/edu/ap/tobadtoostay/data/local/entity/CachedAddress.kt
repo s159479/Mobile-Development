@@ -18,6 +18,10 @@ data class CachedAddress(
     val postcode: String = "",
     val fetchedAt: Long = System.currentTimeMillis()
 ) {
+    /** "Kerkstraat 1": street and house number, leaving out what Nominatim did not find. */
+    val streetLine: String
+        get() = listOf(road, houseNumber).filter { it.isNotBlank() }.joinToString(" ")
+
     companion object {
         /** Rounds to 4 decimals (about 10 m), so nearby points share one cache entry. */
         fun keyFor(lat: Double, lon: Double): String =
