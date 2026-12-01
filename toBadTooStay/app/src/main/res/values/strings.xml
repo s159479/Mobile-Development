@@ -165,7 +165,9 @@
     <string name="store_saved">Winkel opgeslagen</string>
     <string name="store_saved_offline">Geen verbinding: je winkel wordt opgeslagen zodra je weer online bent</string>
     <string name="store_address_not_found">Geen adres gevonden op deze plek, vul het zelf in</string>
-    <string name="store_address_lookup_failed">Adres kon niet automatisch opgehaald worden, vul het zelf in</string>
+    <string name="store_address_lookup_failed">De adresdienst antwoordt niet, probeer opnieuw of vul het adres zelf in</string>
+    <string name="store_address_no_internet">Geen internet: het adres kon niet opgezocht worden. Probeer opnieuw of vul het zelf in</string>
+    <string name="store_address_retry">Adres opnieuw opzoeken</string>
     <string name="store_error_name">Naam is verplicht</string>
     <string name="store_error_category">Kies een categorie</string>
     <string name="store_error_pin">Duid de locatie aan op de kaart</string>
