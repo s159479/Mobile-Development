@@ -5,7 +5,11 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import edu.ap.tobadtoostay.data.model.NearbyBag
+import com.google.firebase.firestore.snapshots
 import edu.ap.tobadtoostay.data.model.ReservationStatus
+import edu.ap.tobadtoostay.data.model.StoreReservation
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 import java.util.Date
 
@@ -54,6 +58,29 @@ class ReservationRepository(
         }.await()
 
         return pickupCode
+    }
+
+    fun observeReservationsOfStore(storeId: String): Flow<List<StoreReservation>> {
+        return db.collection("reservations").whereEqualTo("storeId", storeId).snapshots().map { snapshot ->
+            snapshot.documents.map { doc ->
+                StoreReservation(
+                    id = doc.id,
+                    bagId = doc.getString("bagId").orEmpty(),
+                    quantity = doc.getLong("quantity")?.toInt() ?: 0,
+                    pickupCode = doc.getString("pickupCode").orEmpty(),
+                    status = doc.getString("status").orEmpty()
+                )
+            }
+        }
+    }
+
+    // a transaction only works with internet, a plain update would wait until we are online again
+    suspend fun markCollected(reservationId: String) {
+        val reservationRef = db.collection("reservations").document(reservationId)
+        db.runTransaction { transaction ->
+            transaction.update(reservationRef, "status", ReservationStatus.COLLECTED)
+            null
+        }.await()
     }
 
     private fun makePickupCode(): String {
