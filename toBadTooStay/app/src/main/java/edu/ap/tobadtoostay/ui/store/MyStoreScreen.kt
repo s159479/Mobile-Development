@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -73,6 +74,7 @@ fun MyStoreScreen(
         onStreetChange = viewModel::onStreetChange,
         onPostalCodeChange = viewModel::onPostalCodeChange,
         onCityChange = viewModel::onCityChange,
+        onRetryAddressLookup = viewModel::onRetryAddressLookup,
         onSaveClick = viewModel::onSaveClick,
         modifier = modifier
     )
@@ -88,11 +90,15 @@ private fun MyStoreContent(
     onStreetChange: (String) -> Unit,
     onPostalCodeChange: (String) -> Unit,
     onCityChange: (String) -> Unit,
+    onRetryAddressLookup: () -> Unit,
     onSaveClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // After a rotation the map is created again: start at the pin, not back at the default center.
+    // Later taps don't change mapCenter, so the map doesn't jump on every tap.
     val center = remember(state.mapCenter) {
-        GeoPoint(state.mapCenter.latitude, state.mapCenter.longitude)
+        val start = state.pin ?: state.mapCenter
+        GeoPoint(start.latitude, start.longitude)
     }
     val pin = remember(state.pin) { state.pin?.let { GeoPoint(it.latitude, it.longitude) } }
 
@@ -177,6 +183,13 @@ private fun MyStoreContent(
                 text = stringResource(R.string.store_looking_up_address),
                 style = MaterialTheme.typography.bodySmall
             )
+        }
+        if (state.addressError != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            ErrorText(state.addressError)
+            TextButton(onClick = onRetryAddressLookup) {
+                Text(stringResource(R.string.store_address_retry))
+            }
         }
 
         OutlinedTextField(

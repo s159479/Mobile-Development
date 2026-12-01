@@ -11,6 +11,7 @@ import edu.ap.tobadtoostay.data.model.MapPoint
 import edu.ap.tobadtoostay.data.model.Store
 import edu.ap.tobadtoostay.data.model.StoreCategory
 import edu.ap.tobadtoostay.data.remote.NominatimApi
+import edu.ap.tobadtoostay.data.repository.AddressLookup
 import edu.ap.tobadtoostay.data.repository.GeocodingRepository
 import edu.ap.tobadtoostay.data.repository.StoreRepository
 import kotlinx.coroutines.Job
@@ -20,7 +21,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.io.IOException
 
 data class MyStoreUiState(
     val isLoading: Boolean = true,
@@ -41,6 +41,8 @@ data class MyStoreUiState(
     @StringRes val streetError: Int? = null,
     @StringRes val postalCodeError: Int? = null,
     @StringRes val cityError: Int? = null,
+    // Shown under the address with a retry button, so it stays visible after a rotation
+    @StringRes val addressError: Int? = null,
     @StringRes val message: Int? = null
 ) {
     companion object {
@@ -116,31 +118,44 @@ class MyStoreViewModel(application: Application) : AndroidViewModel(application)
     /** H1 + H2: the merchant taps the map, we place the pin and fill in the address. */
     fun onMapTapped(latitude: Double, longitude: Double) {
         _uiState.update { it.copy(pin = MapPoint(latitude, longitude), pinError = null) }
+        lookUpAddress(latitude, longitude)
+    }
 
-        // A new tap cancels the lookup of the previous pin
+    /** Tries the address lookup again for the current pin, for example after the internet is back. */
+    fun onRetryAddressLookup() {
+        val pin = _uiState.value.pin ?: return
+        lookUpAddress(pin.latitude, pin.longitude)
+    }
+
+    private fun lookUpAddress(latitude: Double, longitude: Double) {
+        // A new tap cancels the lookup of the previous pin, so only the last pin sends a request
         addressJob?.cancel()
         addressJob = viewModelScope.launch {
-            _uiState.update { it.copy(isLookingUpAddress = true) }
-            try {
-                val address = geocodingRepository.reverse(latitude, longitude)
-                val street = listOf(address.road, address.houseNumber)
-                    .filter { it.isNotBlank() }
-                    .joinToString(" ")
-                _uiState.update {
-                    it.copy(
-                        street = street,
-                        postalCode = address.postcode,
-                        city = address.city,
-                        streetError = null,
-                        postalCodeError = null,
-                        cityError = null,
-                        message = if (street.isBlank()) R.string.store_address_not_found else null
-                    )
+            _uiState.update { it.copy(isLookingUpAddress = true, addressError = null) }
+            when (val result = geocodingRepository.lookupAddress(latitude, longitude)) {
+                is AddressLookup.Found -> {
+                    val address = result.address
+                    _uiState.update {
+                        it.copy(
+                            street = address.streetLine,
+                            postalCode = address.postcode,
+                            city = address.city,
+                            streetError = null,
+                            postalCodeError = null,
+                            cityError = null,
+                            addressError = if (address.streetLine.isBlank()) {
+                                R.string.store_address_not_found
+                            } else {
+                                null
+                            }
+                        )
+                    }
                 }
-            } catch (e: IOException) {
-                _uiState.update { it.copy(message = R.string.store_address_lookup_failed) }
-            } catch (e: retrofit2.HttpException) {
-                _uiState.update { it.copy(message = R.string.store_address_lookup_failed) }
+                // The fields keep what was in them, so the merchant can still fill them in
+                AddressLookup.NoInternet ->
+                    _uiState.update { it.copy(addressError = R.string.store_address_no_internet) }
+                AddressLookup.ServiceUnavailable ->
+                    _uiState.update { it.copy(addressError = R.string.store_address_lookup_failed) }
             }
             _uiState.update { it.copy(isLookingUpAddress = false) }
         }
