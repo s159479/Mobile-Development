@@ -265,3 +265,22 @@ Jonas Schaerlaeken
     - laadindicator tijdens het opzoeken
     - geef foutmeldingen visueel: geen internet, adresdienst antwoordt niet, geen adres gevonden op die plek, met een knop om opnieuw te proberen
     - ingevulde gegevens, de pin en de foutmelding blijven staan na een rotatie, en de kaart start dan bij de pin
+
+#### eigen pakketten
+- afhankelijk
+    - pakket aanbieden
+    - reserveren
+    - ophaalcode
+    - foto toevoegen
+
+- doel
+    - de handelaar heeft een onderste navigatiebalk met de tabbladen Mijn pakketten en Mijn winkel (de klant heeft er vier)
+    - het tabblad Mijn pakketten toont een lijst met alle eigen pakketten, uitloggen staat bovenaan dat tabblad
+    - per pakket: foto (of icoontje), titel, prijs, ophaalvenster, aantal over en aantal reservaties (waarvan al opgehaald)
+    - het aantal reservaties is de som van de aantallen van de reservaties met status reserved en collected, geannuleerde tellen niet mee
+    - de lijst wordt realtime bijgewerkt (snapshots() van bags en van reservations met storeId = eigen uid)
+    - pakketten waarvan het ophaalvenster voorbij is staan onderaan met de tekst "Ophaaltijd voorbij"
+    - knop "Nieuw pakket" op dit scherm, laadindicator, lege lijst en foutmelding met knop om opnieuw te proberen
+    - de handelaar geeft de ophaalcode van de klant in en markeert de reservatie als opgehaald (status collected), in een Firestore-transactie
+    - geef foutmeldingen visueel: lege code, code niet gevonden, al opgehaald, geen internet, mislukt
+    - nog niet gedaan: een pakket aanpassen of offline halen
