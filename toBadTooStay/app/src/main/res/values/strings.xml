@@ -185,4 +185,18 @@
     <string name="category_butcher">Slager</string>
     <string name="category_greengrocer">Groenteboer</string>
     <string name="category_other">Andere</string>
+
+    <string name="my_bags_title">Mijn pakketten</string>
+    <string name="my_bags_empty">Je hebt nog geen pakketten aangeboden.</string>
+    <string name="my_bags_load_error">Je pakketten konden niet geladen worden</string>
+    <string name="my_bags_reservations">Reservaties: %1$d (opgehaald: %2$d)</string>
+    <string name="my_bags_past">Ophaaltijd voorbij</string>
+    <string name="code_title">Ophaalcode controleren</string>
+    <string name="code_field">Ophaalcode</string>
+    <string name="code_check">Markeer als opgehaald</string>
+    <string name="code_collected">Opgehaald: %1$d× %2$s</string>
+    <string name="code_error_empty">Geef de ophaalcode van de klant</string>
+    <string name="code_error_not_found">Deze code hoort bij geen reservatie van je winkel</string>
+    <string name="code_error_already_collected">Deze reservatie is al opgehaald</string>
+    <string name="code_error_failed">Markeren mislukt, probeer opnieuw</string>
 </resources>

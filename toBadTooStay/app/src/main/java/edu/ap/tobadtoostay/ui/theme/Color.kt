@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 val Red40 = Color(0xFFC62828)
 val RedGrey40 = Color(0xFF6B4F4F)
 val Orange40 = Color(0xFFEF6C00)
+val Green40 = Color(0xFF2E7D32)
 
 val LightOnPrimary = Color(0xFFFFFFFF)
 val LightPrimaryContainer = Color(0xFFFFDAD5)
@@ -45,6 +46,7 @@ val LightSurfaceContainerHighest = Color(0xFFF1DEDC)
 val Red80 = Color(0xFFEF9A9A)
 val RedGrey80 = Color(0xFFD7B8B8)
 val Orange80 = Color(0xFFFFCC80)
+val Green80 = Color(0xFFA5D6A7)
 
 val DarkOnPrimary = Color(0xFF5F1412)
 val DarkPrimaryContainer = Color(0xFF8E1A16)
