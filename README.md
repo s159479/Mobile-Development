@@ -250,3 +250,18 @@ Jonas Schaerlaeken
     - verkleinen, comprimeren en decoderen gebeurt op een achtergrondthread (Dispatchers.Default)
     - een gedecodeerde foto wordt bewaard, zodat ze niet bij elke recompositie opnieuw gedecodeerd wordt
     - kleine foto in de lijst van de klant, grote foto op het detailscherm, een icoontje als er geen foto is
+
+#### adres automatisch invullen
+- afhankelijk
+    - winkel aanmaken
+    - room klaarzetten
+
+- doel
+    - bij "Mijn winkel" tikt de handelaar op de kaart om een pin te zetten, daarna wordt het adres automatisch ingevuld
+    - reverse geocoding via Nominatim /reverse met zoom 18 en addressdetails=1: straat + huisnummer, postcode en gemeente (city, town of village)
+    - de handelaar kan het ingevulde adres nog aanpassen voor het opslaan
+    - eigen User-Agent, maximaal 1 aanvraag per seconde, ook als hij snel na elkaar tikt (een nieuwe tik annuleert de vorige opzoeking)
+    - resultaten worden bewaard in Room (CachedAddress) met de lat/lon afgerond op 4 decimalen (ongeveer 10 m) als sleutel, zodat dezelfde plek maar één keer gevraagd wordt
+    - laadindicator tijdens het opzoeken
+    - geef foutmeldingen visueel: geen internet, adresdienst antwoordt niet, geen adres gevonden op die plek, met een knop om opnieuw te proberen
+    - ingevulde gegevens, de pin en de foutmelding blijven staan na een rotatie, en de kaart start dan bij de pin
