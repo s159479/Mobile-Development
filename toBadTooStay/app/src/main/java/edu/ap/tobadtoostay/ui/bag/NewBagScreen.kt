@@ -1,6 +1,10 @@
 package edu.ap.tobadtoostay.ui.bag
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -20,12 +25,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -42,6 +51,11 @@ fun NewBagScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val messageText = state.message?.let { stringResource(it) }
+
+    // gallery picker of Android (H4), needs no extra permission
+    val pickPhoto = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        viewModel.onPhotoPicked(uri)
+    }
 
     LaunchedEffect(messageText) {
         if (messageText != null) {
@@ -177,9 +191,22 @@ fun NewBagScreen(
         }
         Spacer(modifier = Modifier.height(16.dp))
 
+        Text(
+            text = stringResource(R.string.bag_photo),
+            style = MaterialTheme.typography.titleSmall
+        )
+        PhotoSection(
+            state = state,
+            onPick = {
+                pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            },
+            onRemove = viewModel::onPhotoRemove
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
         Button(
             onClick = viewModel::onSaveClick,
-            enabled = !state.isSaving,
+            enabled = !state.isSaving && !state.isPhotoLoading,
             modifier = Modifier.fillMaxWidth()
         ) {
             if (state.isSaving) {
@@ -190,6 +217,38 @@ fun NewBagScreen(
                 )
             } else {
                 Text(stringResource(R.string.bag_save))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PhotoSection(state: NewBagUiState, onPick: () -> Unit, onRemove: () -> Unit) {
+    val photo = state.photo
+    if (state.isPhotoLoading) {
+        CircularProgressIndicator(modifier = Modifier.padding(vertical = 8.dp))
+    } else if (photo != null) {
+        Image(
+            bitmap = photo.asImageBitmap(),
+            contentDescription = stringResource(R.string.bag_photo_description),
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(180.dp)
+                .padding(top = 8.dp)
+                .clip(RoundedCornerShape(12.dp))
+        )
+    }
+
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = onPick, enabled = !state.isPhotoLoading) {
+            Text(
+                stringResource(if (photo == null) R.string.bag_photo_pick else R.string.bag_photo_change)
+            )
+        }
+        if (photo != null) {
+            TextButton(onClick = onRemove, enabled = !state.isPhotoLoading) {
+                Text(stringResource(R.string.bag_photo_remove))
             }
         }
     }
