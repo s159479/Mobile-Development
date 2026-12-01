@@ -1,7 +1,6 @@
 package edu.ap.tobadtoostay.ui.detail
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -23,6 +23,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
@@ -31,6 +32,7 @@ import edu.ap.tobadtoostay.R
 import edu.ap.tobadtoostay.data.model.NearbyBag
 import edu.ap.tobadtoostay.data.model.Store
 import edu.ap.tobadtoostay.ui.BackArrow
+import edu.ap.tobadtoostay.ui.BagPhoto
 import edu.ap.tobadtoostay.ui.FavoriteButton
 import edu.ap.tobadtoostay.ui.map.OsmMap
 import edu.ap.tobadtoostay.ui.PickupCode
@@ -86,18 +88,13 @@ private fun BagInfo(nearbyBag: NearbyBag, isFavorite: Boolean, onFavoriteChange:
     val store = nearbyBag.store
     val storePosition = GeoPoint(store.latitude, store.longitude)
 
-    // TODO show the photo when Bag has photoBase64
-    Box(
+    BagPhoto(
+        photoBase64 = bag.photoBase64,
         modifier = Modifier
             .fillMaxWidth()
-            .height(160.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = stringResource(R.string.detail_no_photo),
-            style = MaterialTheme.typography.bodySmall
-        )
-    }
+            .height(200.dp)
+            .clip(RoundedCornerShape(12.dp))
+    )
 
     Text(text = bag.title, style = MaterialTheme.typography.headlineSmall)
     Row(verticalAlignment = Alignment.CenterVertically) {
