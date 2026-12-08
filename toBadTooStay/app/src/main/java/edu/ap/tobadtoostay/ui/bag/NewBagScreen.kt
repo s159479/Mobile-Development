@@ -30,6 +30,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -170,22 +173,18 @@ fun NewBagScreen(
             style = MaterialTheme.typography.titleSmall
         )
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedTextField(
-                value = state.pickupFrom,
-                onValueChange = viewModel::onPickupFromChange,
-                label = { Text(stringResource(R.string.bag_field_from)) },
-                isError = state.pickupFromError != null,
-                supportingText = { ErrorText(state.pickupFromError) },
-                singleLine = true,
+            PickupTimeField(
+                label = stringResource(R.string.bag_field_from),
+                time = state.pickupFrom,
+                error = state.pickupFromError,
+                onTimePicked = viewModel::onPickupFromChange,
                 modifier = Modifier.weight(1f)
             )
-            OutlinedTextField(
-                value = state.pickupUntil,
-                onValueChange = viewModel::onPickupUntilChange,
-                label = { Text(stringResource(R.string.bag_field_until)) },
-                isError = state.pickupUntilError != null,
-                supportingText = { ErrorText(state.pickupUntilError) },
-                singleLine = true,
+            PickupTimeField(
+                label = stringResource(R.string.bag_field_until),
+                time = state.pickupUntil,
+                error = state.pickupUntilError,
+                onTimePicked = viewModel::onPickupUntilChange,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -255,8 +254,40 @@ private fun PhotoSection(state: NewBagUiState, onPick: () -> Unit, onRemove: () 
 }
 
 @Composable
+private fun PickupTimeField(
+    label: String,
+    time: String,
+    @StringRes error: Int?,
+    onTimePicked: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var showDialog by rememberSaveable { mutableStateOf(false) }
+    val hour = time.substringBefore(":").toInt()
+    val minute = time.substringAfter(":").toInt()
+
+    Column(modifier = modifier) {
+        OutlinedButton(onClick = { showDialog = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("$label: $time")
+        }
+        ErrorText(error)
+    }
+
+    if (showDialog) {
+        val onConfirm = { newHour: Int, newMinute: Int ->
+            onTimePicked(String.format("%02d:%02d", newHour, newMinute))
+            showDialog = false
+        }
+        TimeWheelDialog(hour, minute, onConfirm, onDismiss = { showDialog = false })
+    }
+}
+
+@Composable
 private fun ErrorText(@StringRes error: Int?) {
     if (error != null) {
-        Text(text = stringResource(error), color = MaterialTheme.colorScheme.error)
+        Text(
+            text = stringResource(error),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.error
+        )
     }
 }
