@@ -75,6 +75,12 @@ class MyBagsViewModel : ViewModel() {
         _uiState.update { it.copy(code = code.uppercase(), codeError = null, collectedTitle = null) }
     }
 
+    /** A scanned QR code holds only the pickup code: fill it in and check it right away. */
+    fun onCodeScanned(contents: String) {
+        onCodeChange(contents.trim())
+        markCollected()
+    }
+
     fun markCollected() {
         val state = _uiState.value
         if (state.isChecking) return

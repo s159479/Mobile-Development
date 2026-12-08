@@ -204,4 +204,10 @@
     <string name="code_error_not_found">Deze code hoort bij geen reservatie van je winkel</string>
     <string name="code_error_already_collected">Deze reservatie is al opgehaald</string>
     <string name="code_error_failed">Markeren mislukt, probeer opnieuw</string>
+    <string name="code_scan">Scan QR-code</string>
+    <string name="code_scan_prompt">Richt de camera op de QR-code van de klant</string>
+    <string name="code_scan_rationale">De camera wordt enkel gebruikt om de QR-code van de klant te scannen.</string>
+    <string name="code_camera_denied">Zonder camera kan je de code nog altijd intypen.</string>
+    <string name="code_camera_permanently_denied">Je hebt de camera geweigerd. Je kan ze aanzetten in de instellingen van de app (Machtigingen &gt; Camera), of de code intypen.</string>
+    <string name="code_open_settings">Naar instellingen</string>
 </resources>
