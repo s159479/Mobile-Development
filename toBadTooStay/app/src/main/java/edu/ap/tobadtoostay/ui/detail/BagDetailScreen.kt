@@ -36,6 +36,7 @@ import edu.ap.tobadtoostay.ui.BagPhoto
 import edu.ap.tobadtoostay.ui.FavoriteButton
 import edu.ap.tobadtoostay.ui.map.OsmMap
 import edu.ap.tobadtoostay.ui.PickupCode
+import edu.ap.tobadtoostay.ui.PickupQrCode
 import edu.ap.tobadtoostay.ui.formatTime
 import org.osmdroid.util.GeoPoint
 
@@ -223,6 +224,7 @@ private fun PickupCodeCard(state: ReservationUiState.Success) {
                 style = MaterialTheme.typography.titleMedium
             )
             PickupCode(state.pickupCode, modifier = Modifier.padding(vertical = 8.dp))
+            PickupQrCode(state.pickupCode, modifier = Modifier.padding(bottom = 8.dp))
             Text(stringResource(R.string.reserve_show_code))
         }
     }

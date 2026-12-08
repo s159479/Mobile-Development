@@ -338,3 +338,18 @@ Jonas Schaerlaeken
   - het thema van het opstartscherm volgt ook het donkere thema, zodat er geen wit scherm flitst
   - beperking: de kaarttegels van OSMDroid blijven licht
   - beperking: toestellen met Android 7 en ouder (minSdk 24) tonen nog het oude icoon
+
+#### QR code voor ophaalcode
+
+- afhankelijk
+  - ophaalcode
+  - mijn bestellingen
+  - eigen pakketten
+
+- doel
+  - extra, staat niet in de opgave: de klant ziet onder de ophaalcode ook een QR-code, op het detailscherm na het reserveren en bij een actieve bestelling
+  - de QR-code bevat enkel de 6 tekens van de ophaalcode en wordt gemaakt met ZXing (core), zonder internet
+  - altijd zwart op wit met een witte rand, ook in de donkere modus, anders lezen veel scanners de code niet
+  - de handelaar heeft bij "Ophaalcode controleren" een knop "Scan QR-code": de camera opent (zxing-android-embedded, geen Google Play Services nodig) en de gescande code wordt ingevuld en meteen gecontroleerd, met dezelfde foutmeldingen als bij intypen
+  - de camerapermissie wordt pas gevraagd na een tik op de knop, met uitleg eronder; bij weigeren kan de code nog ingetypt worden, bij definitief weigeren wordt de knop "Naar instellingen"
+  - de camera is niet verplicht (uses-feature required=false), dus de app werkt ook op een toestel zonder camera

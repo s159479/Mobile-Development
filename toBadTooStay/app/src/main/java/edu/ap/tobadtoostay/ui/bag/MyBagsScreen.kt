@@ -62,7 +62,8 @@ fun MyBagsScreen(
             CodeCheck(
                 state = state,
                 onCodeChange = viewModel::onCodeChange,
-                onCheck = viewModel::markCollected
+                onCheck = viewModel::markCollected,
+                onScanned = viewModel::onCodeScanned
             )
         }
 
@@ -95,9 +96,11 @@ fun MyBagsScreen(
 private fun CodeCheck(
     state: MyBagsUiState,
     onCodeChange: (String) -> Unit,
-    onCheck: () -> Unit
+    onCheck: () -> Unit,
+    onScanned: (String) -> Unit
 ) {
     val codeError = state.codeError
+    val scanner = rememberQrScanner(onScanned)
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -137,6 +140,28 @@ private fun CodeCheck(
                     Text(stringResource(R.string.code_check))
                 }
             }
+            OutlinedButton(
+                onClick = scanner::scan,
+                enabled = !state.isChecking,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    stringResource(
+                        if (scanner.isPermanentlyDenied) R.string.code_open_settings else R.string.code_scan
+                    )
+                )
+            }
+            Text(
+                text = stringResource(
+                    when {
+                        scanner.isPermanentlyDenied -> R.string.code_camera_permanently_denied
+                        scanner.isDenied -> R.string.code_camera_denied
+                        else -> R.string.code_scan_rationale
+                    }
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
