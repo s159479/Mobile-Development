@@ -49,8 +49,8 @@ class OrdersViewModel(application: Application) : AndroidViewModel(application) 
 
     private val repository = OrdersRepository(AppDatabase.getInstance(application).cachedReservationDao())
 
-    // Fixed for the life of this ViewModel: logging out closes MainActivity (CLEAR_TASK),
-    // so the next user always gets a new ViewModel.
+    // Fixed for the life of this ViewModel: logging out removes the home screen from the
+    // back stack, which clears its ViewModels, so the next user always gets a new ViewModel.
     private val customerId = UserRepository().currentUserId().orEmpty()
 
     private val syncStatus = MutableStateFlow(SyncStatus.UP_TO_DATE)

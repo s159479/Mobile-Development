@@ -339,6 +339,24 @@ Jonas Schaerlaeken
   - beperking: de kaarttegels van OSMDroid blijven licht
   - beperking: toestellen met Android 7 en ouder (minSdk 24) tonen nog het oude icoon
 
+#### navigation compose
+
+- afhankelijk
+  - inloggen en uitloggen
+  - lijstweergave voor klant
+  - eigen pakketten
+
+- doel
+  - technische vereiste uit de opgave: Navigation Compose voor de navigatie
+  - de app heeft nog maar een activity (MainActivity), alle schermen zijn bestemmingen in een NavHost
+  - LoginActivity, RegisterActivity, MyStoreActivity en NewBagActivity zijn weg; login en registreren zijn gewone schermen
+  - alle routes staan op een plaats (Routes.kt)
+  - een ingelogde gebruiker start meteen op het startscherm voor zijn rol, anders op login
+  - na inloggen, registreren of uitloggen wordt de back stack leeggemaakt, zodat terug niet naar het vorige formulier gaat
+  - bij uitloggen verdwijnt het startscherm van de back stack en daarmee ook de ViewModels, zodat een volgende gebruiker niets van de vorige ziet
+  - de handelaar heeft nu ook een NavHost voor zijn tabbladen, met "Nieuw pakket" als eigen bestemming (zonder onderste balk); na het opslaan een melding onderaan
+  - een tabblad komt terug zoals je het verliet (saveState/restoreState), ook wat al ingetypt was bij Mijn winkel
+
 #### QR code voor ophaalcode
 
 - afhankelijk
