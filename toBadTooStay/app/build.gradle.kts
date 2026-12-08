@@ -68,4 +68,6 @@ dependencies {
     implementation(libs.osmdroid.android)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
+    implementation(libs.zxing.core)
+    implementation(libs.zxing.android.embedded)
 }
