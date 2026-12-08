@@ -4,11 +4,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
@@ -31,6 +33,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import edu.ap.tobadtoostay.R
+import edu.ap.tobadtoostay.ui.settings.SettingsScreen
 import edu.ap.tobadtoostay.ui.BackArrow
 import edu.ap.tobadtoostay.ui.detail.BagDetailScreen
 import edu.ap.tobadtoostay.ui.detail.ReservationViewModel
@@ -53,10 +56,11 @@ private enum class CustomerTab(val route: String, val label: Int, val icon: Imag
     DISCOVER("discover", R.string.tab_discover, Icons.Filled.Home),
     MAP("map", R.string.tab_map, Icons.Filled.Place),
     ORDERS("orders", R.string.tab_orders, Icons.Filled.ShoppingCart),
-    FAVORITES("favorites", R.string.tab_favorites, Icons.Filled.Favorite)
+    FAVORITES("favorites", R.string.tab_favorites, Icons.Filled.Favorite),
+    SETTINGS("settings", R.string.tab_settings, Icons.Filled.Settings)
 }
 
-/** Start screen of a customer: bottom navigation bar with Ontdekken, Kaart, Bestellingen and Favorieten. */
+/** Start screen of a customer: bottom navigation bar with Ontdekken, Kaart, Bestellingen, Favorieten and Instellingen. */
 @Composable
 fun CustomerScreen(
     onLogout: () -> Unit,
@@ -100,7 +104,14 @@ fun CustomerScreen(
                             }
                         },
                         icon = { Icon(tab.icon, contentDescription = null) },
-                        label = { Text(stringResource(tab.label)) }
+                        label = {
+                            Text(
+                                text = stringResource(tab.label),
+                                style = MaterialTheme.typography.labelSmall,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                        }
                     )
                 }
             }
@@ -168,6 +179,9 @@ fun CustomerScreen(
                     BackArrow(onClick = { navController.popBackStack() })
                     OrdersScreen(state = ordersState)
                 }
+            }
+            composable(CustomerTab.SETTINGS.route) {
+                SettingsScreen()
             }
             composable(CustomerTab.FAVORITES.route) {
                 val favoritesState by favoritesViewModel.uiState.collectAsStateWithLifecycle()

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -29,15 +30,17 @@ import androidx.compose.ui.unit.dp
 import edu.ap.tobadtoostay.NewBagActivity
 import edu.ap.tobadtoostay.R
 import edu.ap.tobadtoostay.ui.bag.MyBagsScreen
+import edu.ap.tobadtoostay.ui.settings.SettingsScreen
 import edu.ap.tobadtoostay.ui.store.MyStoreScreen
 
-/** The two tabs of the merchant: text and icon. */
+/** The three tabs of the merchant: text and icon. */
 private enum class MerchantTab(val label: Int, val icon: ImageVector) {
     BAGS(R.string.my_bags_title, Icons.Filled.ShoppingCart),
-    STORE(R.string.my_store, Icons.Filled.Place)
+    STORE(R.string.my_store, Icons.Filled.Place),
+    SETTINGS(R.string.tab_settings, Icons.Filled.Settings)
 }
 
-/** Start screen of a merchant: bottom navigation bar with Mijn pakketten and Mijn winkel. */
+/** Start screen of a merchant: bottom navigation bar with Mijn pakketten, Mijn winkel and Instellingen. */
 @Composable
 fun MerchantScreen(onLogout: () -> Unit) {
     val context = LocalContext.current
@@ -69,11 +72,13 @@ fun MerchantScreen(onLogout: () -> Unit) {
                 MyBagsScreen(
                     onNewBag = { context.startActivity(Intent(context, NewBagActivity::class.java)) }
                 )
-            } else {
+            } else if (selectedTab == MerchantTab.STORE.ordinal) {
                 MyStoreScreen(
                     snackbarHostState = snackbarHostState,
                     modifier = Modifier.padding(top = 16.dp)
                 )
+            } else {
+                SettingsScreen()
             }
         }
     }
