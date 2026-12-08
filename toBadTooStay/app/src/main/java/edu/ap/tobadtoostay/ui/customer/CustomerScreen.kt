@@ -46,18 +46,17 @@ import edu.ap.tobadtoostay.ui.nearby.NearbyBagsUiState
 import edu.ap.tobadtoostay.ui.nearby.NearbyListScreen
 import edu.ap.tobadtoostay.ui.nearby.NearbyLiveViewModel
 import edu.ap.tobadtoostay.ui.nearby.NearbyMapScreen
+import edu.ap.tobadtoostay.ui.navigation.Routes
 import edu.ap.tobadtoostay.ui.orders.OrdersScreen
 import edu.ap.tobadtoostay.ui.orders.OrdersViewModel
 
-private const val DETAIL_ROUTE = "detail/{bagId}"
-
 /** The four tabs of the customer: route, text and icon. */
 private enum class CustomerTab(val route: String, val label: Int, val icon: ImageVector) {
-    DISCOVER("discover", R.string.tab_discover, Icons.Filled.Home),
-    MAP("map", R.string.tab_map, Icons.Filled.Place),
-    ORDERS("orders", R.string.tab_orders, Icons.Filled.ShoppingCart),
-    FAVORITES("favorites", R.string.tab_favorites, Icons.Filled.Favorite),
-    SETTINGS("settings", R.string.tab_settings, Icons.Filled.Settings)
+    DISCOVER(Routes.DISCOVER, R.string.tab_discover, Icons.Filled.Home),
+    MAP(Routes.MAP, R.string.tab_map, Icons.Filled.Place),
+    ORDERS(Routes.ORDERS, R.string.tab_orders, Icons.Filled.ShoppingCart),
+    FAVORITES(Routes.FAVORITES, R.string.tab_favorites, Icons.Filled.Favorite),
+    SETTINGS(Routes.CUSTOMER_SETTINGS, R.string.tab_settings, Icons.Filled.Settings)
 }
 
 /** Start screen of a customer: bottom navigation bar with Ontdekken, Kaart, Bestellingen, Favorieten and Instellingen. */
@@ -66,7 +65,7 @@ fun CustomerScreen(
     onLogout: () -> Unit,
     locationViewModel: LocationViewModel = viewModel(),
     nearbyViewModel: NearbyLiveViewModel = viewModel(),
-    // created here (it lives as long as MainActivity), so Firestore changes reach Room
+    // created here (it lives as long as the home screen), so Firestore changes reach Room
     // while the customer is on any tab, not only on the orders tab
     ordersViewModel: OrdersViewModel = viewModel(),
     favoritesViewModel: FavoritesViewModel = viewModel()
@@ -83,7 +82,7 @@ fun CustomerScreen(
     val favoriteIds by favoritesViewModel.favoriteIds.collectAsStateWithLifecycle()
     val found = location as? LocationUiState.Found
 
-    val openDetail: (String) -> Unit = { bagId -> navController.navigate("detail/$bagId") }
+    val openDetail: (String) -> Unit = { bagId -> navController.navigate(Routes.detail(bagId)) }
 
     LaunchedEffect(found?.point) {
         if (found != null) nearbyViewModel.load(found.point)
@@ -98,9 +97,11 @@ fun CustomerScreen(
                     NavigationBarItem(
                         selected = currentRoute == tab.route,
                         onClick = {
+                            // saveState/restoreState: a tab comes back as it was left
                             navController.navigate(tab.route) {
-                                popUpTo(CustomerTab.DISCOVER.route)
+                                popUpTo(CustomerTab.DISCOVER.route) { saveState = true }
                                 launchSingleTop = true
+                                restoreState = true
                             }
                         },
                         icon = { Icon(tab.icon, contentDescription = null) },
@@ -153,8 +154,8 @@ fun CustomerScreen(
                     }
                 }
             }
-            composable(DETAIL_ROUTE) { entry ->
-                val bagId = entry.arguments?.getString("bagId")
+            composable(Routes.DETAIL) { entry ->
+                val bagId = entry.arguments?.getString(Routes.BAG_ID)
                 val nearbyBag = (nearbyState as? NearbyBagsUiState.Loaded)
                     ?.bags?.firstOrNull { it.bag.id == bagId }
                 // own ViewModel per detail screen, so every bag starts without a reservation

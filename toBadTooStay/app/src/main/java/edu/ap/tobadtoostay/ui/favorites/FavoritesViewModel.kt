@@ -28,8 +28,8 @@ class FavoritesViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val repository = FavoritesRepository(AppDatabase.getInstance(application).favoriteStoreDao())
 
-    // Fixed for the life of this ViewModel: logging out closes MainActivity (CLEAR_TASK),
-    // so the next user always gets a new ViewModel.
+    // Fixed for the life of this ViewModel: logging out removes the home screen from the
+    // back stack, which clears its ViewModels, so the next user always gets a new ViewModel.
     private val customerId = UserRepository().currentUserId().orEmpty()
 
     val uiState: StateFlow<FavoritesUiState> = repository.observeAll(customerId)

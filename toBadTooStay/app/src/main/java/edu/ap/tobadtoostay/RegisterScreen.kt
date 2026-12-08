@@ -1,10 +1,5 @@
 package edu.ap.tobadtoostay
 
-import android.content.Intent
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,7 +15,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,38 +26,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import edu.ap.tobadtoostay.ui.BackArrow
-import edu.ap.tobadtoostay.ui.theme.ToBadTooStayTheme
-
-class RegisterActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            ToBadTooStayTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Column(modifier = Modifier.padding(innerPadding)) {
-                        BackArrow(onClick = { finish() })
-                        RegisterScreen(modifier = Modifier.weight(1f))
-                    }
-                }
-            }
-        }
-    }
-}
 
 @Composable
 fun RegisterScreen(
+    onRegistered: () -> Unit,
+    onBackToLogin: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RegisterViewModel = viewModel()
 ) {
-    val context = LocalContext.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     // rememberSaveable keeps what the user typed when the screen is rotated
@@ -74,12 +49,7 @@ fun RegisterScreen(
 
     // Go to the main screen as soon as the registration worked
     LaunchedEffect(state.isRegistered) {
-        if (state.isRegistered) {
-            // remove login and register from the back stack
-            val intent = Intent(context, MainActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            context.startActivity(intent)
-        }
+        if (state.isRegistered) onRegistered()
     }
 
     Column(
@@ -165,7 +135,7 @@ fun RegisterScreen(
         }
 
         TextButton(
-            onClick = { (context as ComponentActivity).finish() },
+            onClick = onBackToLogin,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(stringResource(R.string.link_to_login))
