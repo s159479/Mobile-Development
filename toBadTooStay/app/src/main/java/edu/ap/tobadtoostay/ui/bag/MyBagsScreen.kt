@@ -1,6 +1,5 @@
 package edu.ap.tobadtoostay.ui.bag
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,8 +32,6 @@ import edu.ap.tobadtoostay.R
 import edu.ap.tobadtoostay.data.model.MyBagItem
 import edu.ap.tobadtoostay.ui.BagPhoto
 import edu.ap.tobadtoostay.ui.formatTime
-import edu.ap.tobadtoostay.ui.theme.Green40
-import edu.ap.tobadtoostay.ui.theme.Green80
 
 @Composable
 fun MyBagsScreen(
@@ -124,7 +121,7 @@ private fun CodeCheck(
             if (state.collectedTitle != null) {
                 Text(
                     text = stringResource(R.string.code_collected, state.collectedQuantity, state.collectedTitle),
-                    color = if (isSystemInDarkTheme()) Green80 else Green40
+                    color = MaterialTheme.colorScheme.tertiary
                 )
             }
             Button(
