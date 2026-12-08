@@ -23,6 +23,7 @@ import edu.ap.tobadtoostay.R
 import edu.ap.tobadtoostay.data.model.Order
 import edu.ap.tobadtoostay.data.model.OrderStatus
 import edu.ap.tobadtoostay.ui.PickupCode
+import edu.ap.tobadtoostay.ui.PickupQrCode
 import edu.ap.tobadtoostay.ui.formatDay
 import edu.ap.tobadtoostay.ui.formatTime
 
@@ -152,6 +153,11 @@ private fun OrderCard(order: Order) {
                     modifier = Modifier.padding(top = 8.dp)
                 )
                 PickupCode(reservation.pickupCode, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                PickupQrCode(
+                    reservation.pickupCode,
+                    size = 160.dp,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
             }
         }
     }

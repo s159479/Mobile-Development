@@ -84,7 +84,8 @@
     <string name="detail_minus">-</string>
     <string name="detail_plus">+</string>
     <string name="reserve_success">Gereserveerd: %1$d× pakket</string>
-    <string name="reserve_show_code">Toon deze ophaalcode in de winkel.</string>
+    <string name="reserve_show_code">Toon deze ophaalcode of QR-code in de winkel.</string>
+    <string name="qr_description">QR-code van ophaalcode %1$s</string>
     <string name="reserve_error_sold_out">Sorry, er zijn niet genoeg pakketten meer over.</string>
     <string name="reserve_error_pickup_over">Sorry, de ophaaltijd van dit pakket is al voorbij.</string>
     <string name="reserve_error_failed">Reserveren mislukt, probeer opnieuw</string>
